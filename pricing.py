@@ -36,7 +36,7 @@ def check_slot(start_hour, hours):
         return "A booking must be 1 to 3 hours"
     if start_hour < OPEN_HOUR:
         return "Arena opens at 06:00"
-    if start_hour + hours >= CLOSE_HOUR:
+    if start_hour + hours > CLOSE_HOUR:
         return "Arena closes at 22:00"
     return None
 

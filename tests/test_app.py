@@ -30,3 +30,10 @@ def test_peak_hours_start_at_18():
     assert pricing.is_peak(17) is False
     assert pricing.is_peak(18) is True
     assert pricing.quote(1200, "2026-12-12", 18, 2)["subtotal"] == 3200
+
+
+def test_booking_can_end_at_close():
+    # T4: a 9 PM slot for 1 hour ends exactly at 22:00 and must be allowed.
+    assert pricing.check_slot(21, 1) is None
+    assert pricing.check_slot(20, 3) is not None
+    assert pricing.quote(400, "2026-12-15", 21, 1)["total"] == 590
