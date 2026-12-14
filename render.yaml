@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: aadukalam-arena
+    name: jrba-fullstack-421623104107
     runtime: python
     plan: free
     buildCommand: pip install -r requirements.txt
