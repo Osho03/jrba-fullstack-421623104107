@@ -37,3 +37,11 @@ def test_booking_can_end_at_close():
     assert pricing.check_slot(21, 1) is None
     assert pricing.check_slot(20, 3) is not None
     assert pricing.quote(400, "2026-12-15", 21, 1)["total"] == 590
+
+
+def test_gst_rounds_half_up():
+    # T5: Cricket Net 7 PM weekday -> 375 subtotal, GST 67.5 rounds up to 68.
+    q = pricing.quote(300, "2026-12-14", 19, 1)
+    assert q["subtotal"] == 375
+    assert q["gst"] == 68
+    assert q["total"] == 443
