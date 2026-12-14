@@ -257,10 +257,10 @@ def get_quote():
 
     if court_id is None:
         details["court_id"] = "Must be a number"
-    if start_hour is None:
-        details["start_hour"] = "Must be a number"
-    if hours is None:
-        details["hours"] = "Must be a number"
+    if start_hour is None or not (pricing.OPEN_HOUR <= start_hour <= 21):
+        details["start_hour"] = "Must be a whole hour from 6 to 21"
+    if hours is None or not (1 <= hours <= 3):
+        details["hours"] = "Must be 1 to 3 hours"
     if not is_valid_date(day):
         details["date"] = "Enter a valid date (YYYY-MM-DD)"
 
@@ -393,10 +393,10 @@ def create_booking():
         details["court_id"] = "Must be a number"
     if not is_valid_date(day):
         details["date"] = "Enter a valid date (YYYY-MM-DD)"
-    if not is_int(start_hour):
-        details["start_hour"] = "Must be a number"
-    if not is_int(hours):
-        details["hours"] = "Must be a number"
+    if not is_int(start_hour) or not (pricing.OPEN_HOUR <= start_hour <= 21):
+        details["start_hour"] = "Must be a whole hour from 6 to 21"
+    if not is_int(hours) or not (1 <= hours <= 3):
+        details["hours"] = "Must be 1 to 3 hours"
 
     if details:
         return jsonify({"error": "Validation failed", "details": details}), 400

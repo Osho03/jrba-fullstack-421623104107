@@ -27,3 +27,7 @@ test("todayISO uses the India date, not UTC", () => {
     "2026-12-13"
   );
 });
+
+test("formatRupees uses Indian grouping", () => {
+  assert.strictEqual(q.formatRupees(125000), "\u20b91,25,000");
+});
