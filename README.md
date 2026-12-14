@@ -38,6 +38,19 @@ node --test tests/quote.test.js
 
 See `.env.example` for safe example values. Never commit a real secret.
 
+## Deploy on Render
+
+This repo includes `render.yaml`, so it deploys as a Render Blueprint:
+
+1. In Render: **New +** → **Blueprint** → pick this repository → **Apply**.
+2. Render installs `requirements.txt`, generates `SECRET_KEY`, sets `APP_ENV=production`,
+   and starts `gunicorn app:app`.
+3. Copy the service URL into the **Live app** link at the top of this README.
+
+Free instances have an ephemeral disk, so the SQLite file is rebuilt from `seed.sql` on
+each deploy/restart. Add a persistent disk (or a managed database) if bookings must
+survive restarts.
+
 ## API endpoints
 
 | Method | Path | Auth | Description |
