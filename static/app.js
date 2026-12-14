@@ -3,6 +3,7 @@
 // Element references
 const loginForm = document.getElementById("login-form");
 const registerForm = document.getElementById("register-form");
+const authForms = document.getElementById("auth-forms");
 const logoutBtn = document.getElementById("logout-btn");
 const userInfo = document.getElementById("user-info");
 const courtSelect = document.getElementById("court-select");
@@ -65,19 +66,11 @@ function showMessage(text, kind) {
 // --------------------------------------------------------------------------- //
 function setUser(user) {
   state.user = user;
-  if (user) {
-    userInfo.textContent = "Logged in as " + user.name;
-    userInfo.hidden = false;
-    logoutBtn.hidden = false;
-    loginForm.hidden = true;
-    registerForm.hidden = true;
-  } else {
-    userInfo.textContent = "";
-    userInfo.hidden = true;
-    logoutBtn.hidden = true;
-    loginForm.hidden = false;
-    registerForm.hidden = false;
-  }
+  const authed = !!user;
+  authForms.hidden = authed;
+  userInfo.hidden = !authed;
+  logoutBtn.hidden = !authed;
+  userInfo.textContent = authed ? "Logged in as " + user.name : "";
 }
 
 async function loadMe() {
@@ -87,7 +80,7 @@ async function loadMe() {
     await loadMyBookings();
   } catch (err) {
     setUser(null);
-    myBookingsEl.textContent = "";
+    await loadMyBookings();
   }
 }
 
@@ -135,6 +128,8 @@ async function loadSlots() {
       button.className = "slot " + (slot.available ? "available" : "booked");
       button.dataset.hour = slot.hour;
       button.textContent = slotLabel(slot.hour);
+      button.setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-label", slotLabel(slot.hour) + (slot.available ? " available" : " booked"));
       button.disabled = !slot.available;
       if (slot.available) {
         button.addEventListener("click", function () {
@@ -152,9 +147,11 @@ async function loadSlots() {
 function selectSlot(hour, button) {
   Array.prototype.forEach.call(slotsEl.querySelectorAll(".slot.selected"), function (el) {
     el.classList.remove("selected");
+    el.setAttribute("aria-pressed", "false");
   });
   state.selectedHour = hour;
   button.classList.add("selected");
+  button.setAttribute("aria-pressed", "true");
   updateQuote();
 }
 
@@ -179,35 +176,69 @@ async function updateQuote() {
 // --------------------------------------------------------------------------- //
 // Bookings
 // --------------------------------------------------------------------------- //
+function emptyItem(text) {
+  const item = document.createElement("li");
+  item.className = "empty";
+  item.textContent = text;
+  return item;
+}
+
 async function loadMyBookings() {
   myBookingsEl.textContent = "";
   if (!state.user) {
+    myBookingsEl.appendChild(emptyItem("Log in to see your bookings."));
     return;
   }
   try {
     const data = await api("/api/bookings/mine");
+    if (!data.bookings.length) {
+      myBookingsEl.appendChild(emptyItem("No bookings yet \u2014 grab a slot above."));
+      return;
+    }
     data.bookings.forEach(function (booking) {
       const item = document.createElement("li");
       item.dataset.id = booking.id;
+      if (booking.status === "cancelled") {
+        item.classList.add("is-cancelled");
+      }
 
+      const main = document.createElement("div");
+      main.className = "bk-main";
+      const court = document.createElement("span");
+      court.className = "bk-court";
+      court.textContent = booking.court_name;
+      const meta = document.createElement("span");
+      meta.className = "bk-meta";
       const startLabel = slotLabel(booking.start_hour);
       const endLabel = slotLabel(booking.start_hour + booking.hours);
-      const info = document.createElement("span");
-      info.textContent = booking.court_name + " \u00b7 " + booking.play_date + " \u00b7 " +
-        startLabel + " - " + endLabel + " \u00b7 " + formatRupees(booking.amount) +
-        " \u00b7 " + booking.status;
-      item.appendChild(info);
+      meta.textContent = booking.play_date + " \u00b7 " + startLabel + " \u2013 " + endLabel;
+      main.appendChild(court);
+      main.appendChild(meta);
+
+      const side = document.createElement("div");
+      side.className = "bk-side";
+      const amount = document.createElement("span");
+      amount.className = "bk-amount";
+      amount.textContent = formatRupees(booking.amount);
+      const badge = document.createElement("span");
+      badge.className = "badge " + (booking.status === "booked" ? "badge-ok" : "badge-muted");
+      badge.textContent = booking.status;
+      side.appendChild(amount);
+      side.appendChild(badge);
 
       if (booking.status === "booked") {
         const cancelButton = document.createElement("button");
         cancelButton.type = "button";
-        cancelButton.className = "cancel-btn";
+        cancelButton.className = "cancel-btn btn btn-ghost btn-sm";
         cancelButton.textContent = "Cancel";
         cancelButton.addEventListener("click", function () {
           cancelBooking(booking.id);
         });
-        item.appendChild(cancelButton);
+        side.appendChild(cancelButton);
       }
+
+      item.appendChild(main);
+      item.appendChild(side);
       myBookingsEl.appendChild(item);
     });
   } catch (err) {
@@ -301,7 +332,7 @@ logoutBtn.addEventListener("click", async function () {
     // ignore - clear the page anyway
   }
   setUser(null);
-  myBookingsEl.textContent = "";
+  await loadMyBookings();
   showMessage("Logged out.", "ok");
   await loadSlots();
 });
