@@ -20,3 +20,10 @@ test("quoteSummary shows the correct total text", () => {
   });
   assert.strictEqual(summary, "2 hours: \u20b93,200 + GST \u20b9576 = \u20b93,776");
 });
+
+test("todayISO uses the India date, not UTC", () => {
+  assert.strictEqual(
+    q.todayISO(new Date("2026-12-12T20:00:00Z")),
+    "2026-12-13"
+  );
+});

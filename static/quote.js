@@ -3,7 +3,11 @@
 function todayISO(now) {
   // Today's date in India as YYYY-MM-DD - the default value of the date box
   now = now || new Date();
-  return now.toISOString().slice(0, 10);
+  const ist = new Date(now.getTime() + 5.5 * 60 * 60 * 1000); // UTC + 5:30
+  const year = ist.getUTCFullYear();
+  const month = String(ist.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(ist.getUTCDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
 }
 
 function slotLabel(hour) {
