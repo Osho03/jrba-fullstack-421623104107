@@ -12,7 +12,7 @@ GST_PERCENT = 18        # GST on the subtotal, rounded to the nearest rupee (.5 
 
 def is_peak(hour):
     """Return True if the slot that starts at this hour is a peak-hour slot."""
-    return hour > PEAK_FROM
+    return hour >= PEAK_FROM
 
 
 def is_weekend(play_date):

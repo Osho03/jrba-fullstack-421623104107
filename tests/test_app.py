@@ -23,3 +23,10 @@ def test_health(client):
 
 def test_quote_weekday_morning():
     assert pricing.quote(400, "2026-12-14", 7, 1)["total"] == 472
+
+
+def test_peak_hours_start_at_18():
+    # T3: 18:00 is the first peak hour.
+    assert pricing.is_peak(17) is False
+    assert pricing.is_peak(18) is True
+    assert pricing.quote(1200, "2026-12-12", 18, 2)["subtotal"] == 3200
