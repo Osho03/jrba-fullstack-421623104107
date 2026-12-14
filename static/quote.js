@@ -30,7 +30,7 @@ function quoteSummary(quote) {
   // One line for the page, e.g. "2 hours: ₹3,200 + GST ₹576 = ₹3,776"
   const label = quote.lines.length === 1 ? "1 hour" : quote.lines.length + " hours";
   return label + ": " + formatRupees(quote.subtotal) + " + GST " + formatRupees(quote.gst) +
-    " = " + formatRupees(quote.total_amount);
+    " = " + formatRupees(quote.total);
 }
 
 if (typeof module !== "undefined") {
